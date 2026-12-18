@@ -1,0 +1,9 @@
+# IDE
+.idea/
+*.iml
+# Build output
+out/
+*.class
+# Runtime data
+hotel_state.dat
+test_state.dat
