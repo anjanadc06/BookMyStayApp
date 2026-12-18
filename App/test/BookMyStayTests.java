@@ -17,6 +17,7 @@ public class BookMyStayTests {
         persistenceRoundTrip();
         corruptFileStartsFresh();
         concurrentBookingNeverOverbooks();
+        menuWorksEndToEnd();
         System.out.println("\n" + passed + " passed, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
@@ -144,5 +145,26 @@ public class BookMyStayTests {
         check("50 threads, 2 Suites: exactly 2 succeed", ok.get() == 2);
         check("no room allocated twice", roomIds.size() == 2);
         check("inventory ends at 0", s.available(RoomType.SUITE) == 0);
+    }
+
+    static void menuWorksEndToEnd() throws Exception {
+        String file = "menu_test_state.dat";
+        new java.io.File(file).delete();
+        // book Alice, bad room type, add breakfast, cancel, cancel unknown, junk choice, exit
+        String script = "2\nAlice\nsingle\n2\nBob\nDeluxe\n4\nb1001\n1\n3\nB1001\n3\nB9999\nabc\n6\n";
+        BookingService s = new BookingService();
+        new ConsoleMenu(s, new Scanner(script), file).run();
+        Reservation r = s.getReservation("B1001");
+        check("menu: booking created", r != null && s.getReservations().size() == 1);
+        check("menu: add-on applied (ID is case-insensitive)", r.getAddOns().size() == 1);
+        check("menu: cancel works and frees the room",
+                r.getStatus() == Reservation.Status.CANCELLED && s.available(RoomType.SINGLE) == 5);
+        BookingService saved = PersistenceService.load(file);
+        check("menu: state saved to disk", saved != null && saved.getReservation("B1001") != null);
+
+        BookingService s2 = new BookingService();
+        new ConsoleMenu(s2, new Scanner(""), file).run();   // input ends immediately
+        check("menu: ends cleanly when input closes", true);
+        new java.io.File(file).delete();
     }
 }

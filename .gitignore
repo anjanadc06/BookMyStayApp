@@ -7,3 +7,5 @@ out/
 # Runtime data
 hotel_state.dat
 test_state.dat
+demo_state.dat
+menu_test_state.dat

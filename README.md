@@ -1,7 +1,8 @@
 # BookMyStayApp
 
-A console hotel booking system in Java, built step by step over 12 use cases.
-It handles room inventory, queued booking requests, validation, add-on services,
+An interactive console hotel booking application in Java, built step by step over 12 use cases.
+Guests can check availability, book, cancel and add services from a menu, and everything is
+saved automatically between runs. It handles room inventory, queued booking requests, validation, add-on services,
 cancellation with inventory rollback, thread-safe concurrent bookings, and
 saving/restoring state to disk.
 
@@ -39,13 +40,28 @@ Requires JDK 17 or newer.
 ```bash
 mkdir out
 javac -d out App/src/*.java App/test/*.java
-java -cp out BookMyStayApp      # demo of all use cases
-java -cp out BookMyStayTests    # 27 tests, no libraries needed
+java -cp out BookMyStayApp            # interactive app (state saved in hotel_state.dat)
+java -cp out BookMyStayApp --demo     # scripted demo of all 12 use cases
+java -cp out BookMyStayTests          # 32 tests, no libraries needed
 ```
+
+### Using the app
+
+```
+1. View availability
+2. Book a room
+3. Cancel a booking
+4. Add a service to a booking
+5. View reservations and history
+6. Save and exit
+```
+
+Data is saved after every change. Close the app, run it again, and your reservations are still there.
+Delete `hotel_state.dat` to start fresh.
 
 ## Project structure
 
 ```
-App/src/    application code
+App/src/    application code (ConsoleMenu = interactive UI, BookingService = engine)
 App/test/   dependency-free test runner
 ```

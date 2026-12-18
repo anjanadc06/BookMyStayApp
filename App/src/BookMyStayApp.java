@@ -1,13 +1,35 @@
+import java.util.Scanner;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Demo of every use case, UC1 to UC12. Run: java -cp out BookMyStayApp */
+/**
+ * Entry point.
+ *   java -cp out BookMyStayApp           interactive menu (state is saved between runs)
+ *   java -cp out BookMyStayApp --demo    scripted demo of every use case, UC1 to UC12
+ */
 public class BookMyStayApp {
 
+    private static final String DEMO_FILE = "demo_state.dat";
+
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("--demo")) {
+            runDemo();
+            return;
+        }
+        BookingService hotel = PersistenceService.load(PersistenceService.DEFAULT_FILE);
+        if (hotel == null) {
+            hotel = new BookingService();
+        } else {
+            System.out.println("Restored saved data: " + hotel.getReservations().size()
+                    + " reservation(s).");
+        }
+        new ConsoleMenu(hotel, new Scanner(System.in), PersistenceService.DEFAULT_FILE).run();
+    }
+
+    private static void runDemo() throws Exception {
         System.out.println("Welcome to Book My Stay - Hotel Booking System (v12)\n");   // UC1
 
         BookingService hotel = new BookingService();
@@ -46,8 +68,8 @@ public class BookMyStayApp {
         hotel.printReport();
 
         section("UC12: Save and restore");
-        PersistenceService.save(hotel, PersistenceService.DEFAULT_FILE);
-        BookingService restored = PersistenceService.load(PersistenceService.DEFAULT_FILE);
+        PersistenceService.save(hotel, DEMO_FILE);
+        BookingService restored = PersistenceService.load(DEMO_FILE);
         System.out.println("  Restored " + restored.getReservations().size() + " reservations, "
                 + restored.getHistory().size() + " history entries.");
         restored.printInventory();
